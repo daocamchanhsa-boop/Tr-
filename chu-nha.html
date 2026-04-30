@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Chủ Trọ - Trọ Hà Nội</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script>
+        // KIỂM TRA QUYỀN TRUY CẬP TRƯỚC KHI TẢI GIAO DIỆN
+        (function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+
+            // ĐỒNG BỘ: Kiểm tra đúng giá trị 'landlord'
+            if (isLoggedIn !== 'true' || userRole !== 'landlord') {
+                alert("Khu vực dành riêng cho Chủ nhà. Bạn không có quyền truy cập!");
+                window.location.href = "dang-nhap.html";
+            }
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; display: flex; background: #f7fafc; min-height: 100vh; }
+        .sidebar { width: 260px; background: #2d3748; color: white; padding: 30px 20px; position: fixed; height: 100%; }
+        .sidebar h2 { color: #e44d26; font-size: 22px; margin-bottom: 40px; }
+        .menu-link { display: flex; align-items: center; gap: 12px; padding: 12px; color: #a0aec0; text-decoration: none; border-radius: 8px; margin-bottom: 10px; }
+        .menu-link:hover, .active { background: #4a5568; color: white; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .btn-add { background: #e44d26; color: white; padding: 12px 25px; border-radius: 10px; text-decoration: none; font-weight: bold; }
+        .table-container { background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #edf2f7; padding: 15px; text-align: left; color: #4a5568; }
+        .data-table td { padding: 15px; border-bottom: 1px solid #edf2f7; }
+        .btn-delete { color: #e53e3e; border: 1px solid #fed7d7; background: #fff5f5; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-house-user"></i> TRỌ HÀ NỘI</h2>
+        <a href="#" class="menu-link active"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
+        <a href="dang-tin.html" class="menu-link"><i class="fa-solid fa-plus-circle"></i> Đăng tin mới</a>
+        <a href="index.html" class="menu-link"><i class="fa-solid fa-eye"></i> Xem trang khách</a>
+        <a href="#" class="menu-link" onclick="logout()" style="margin-top: 50px; color: #fc8181;"><i class="fa-solid fa-sign-out-alt"></i> Đăng xuất</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Quản lý bài đăng</h1>
+            <a href="dang-tin.html" class="btn-add">+ Thêm phòng mới</a>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Tiêu đề</th><th>Giá thuê</th><th>Diện tích</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="room-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function loadMyRooms() {
+            const rooms = JSON.parse(localStorage.getItem('danhSachPhong')) || [];
+            const list = document.getElementById('room-list');
+            list.innerHTML = rooms.map(r => `
+                <tr>
+                    <td><strong>${r.tieuDe}</strong></td>
+                    <td style="color: #e44d26; font-weight: bold;">${r.gia} Triệu</td>
+                    <td>${r.dienTich} m²</td>
+                    <td><button class="btn-delete" onclick="deleteRoom(${r.id})">Xóa</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteRoom(id) {
+            if(confirm("Xác nhận xóa bài đăng?")) {
+                let rooms = JSON.parse(localStorage.getItem('danhSachPhong')) || [];
+                rooms = rooms.filter(r => r.id !== id);
+                localStorage.setItem('danhSachPhong', JSON.stringify(rooms));
+                loadMyRooms();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userRole');
+            window.location.href = 'dang-nhap.html';
+        }
+
+        loadMyRooms();
+    </script>
+</body>
+</html>

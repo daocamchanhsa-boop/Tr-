@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phòng trọ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #2d3748; }
+        .container { max-width: 900px; margin: 40px auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        /* Hình ảnh chính */
+        .main-img { width: 100%; height: 450px; object-fit: cover; background: #ddd; }
+        
+        .content { padding: 40px; }
+        .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+        .price { color: #e53e3e; font-size: 32px; font-weight: bold; white-space: nowrap; }
+        
+        /* Badges */
+        .status-badges { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+        .badge { padding: 6px 15px; border-radius: 50px; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .badge-blue { background: #ebf8ff; color: #3182ce; }
+        .badge-green { background: #f0fff4; color: #38a169; }
+        
+        /* Grid thông tin */
+        .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 30px 0; padding: 25px 0; border-top: 1px solid #edf2f7; border-bottom: 1px solid #edf2f7; }
+        .info-item { text-align: center; }
+        .info-item i { font-size: 20px; color: #3182ce; margin-bottom: 8px; }
+        .info-item div { font-weight: bold; font-size: 18px; }
+        
+        /* Phần xác thực hình ảnh */
+        .verification-section { margin-top: 30px; background: #f7fafc; padding: 20px; border-radius: 15px; border: 1px dashed #cbd5e0; }
+        .verify-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .verify-card { background: white; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
+        .verify-card p { margin-bottom: 10px; font-weight: 600; font-size: 14px; color: #4a5568; }
+        .img-preview { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: 0.3s; border: 1px solid #eee; }
+        .img-preview:hover { opacity: 0.8; transform: scale(1.02); }
+
+        /* Bản đồ */
+        .map-container { width: 100%; height: 300px; border-radius: 15px; overflow: hidden; border: 1px solid #e2e8f0; margin-top: 15px; }
+        .map-container iframe { width: 100%; height: 100%; border: none; }
+
+        .btn-back { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #3182ce; font-weight: bold; }
+        
+        /* Modal xem ảnh phóng to */
+        .modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+        .modal img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+        .modal-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; }
+
+        @media (max-width: 600px) {
+            .header-row { flex-direction: column; }
+            .info-grid { grid-template-columns: 1fr; }
+            .verify-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div style="max-width: 900px; margin: auto;">
+    <a href="danh-sach-phong.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Quay lại danh sách</a>
+</div>
+
+<div class="container" id="room-detail">
+    <!-- Nội dung sẽ được đổ vào đây từ JS -->
+</div>
+
+<!-- Modal để xem ảnh lớn -->
+<div id="imageModal" class="modal" onclick="this.style.display='none'">
+    <span class="modal-close">&times;</span>
+    <img id="modalImg">
+</div>
+
+<script>
+    function loadRoomDetail() {
+        const params = new URLSearchParams(window.location.search);
+        const roomId = params.get('id');
+        const rooms = JSON.parse(localStorage.getItem('danhSachPhong')) || [];
+        const room = rooms.find(r => r.id == roomId);
+        const container = document.getElementById('room-detail');
+
+        if (!room) {
+            container.innerHTML = "<div style='padding: 50px; text-align: center;'><h2>Rất tiếc, không tìm thấy thông tin phòng!</h2></div>";
+            return;
+        }
+
+        container.innerHTML = `
+            <img src="${room.anh || 'https://via.placeholder.com/800x450'}" class="main-img" alt="Ảnh phòng">
+            
+            <div class="content">
+                <div class="header-row">
+                    <div>
+                        <h1 style="margin: 0 0 10px 0;">${room.tieuDe}</h1>
+                        <p style="color: #718096; font-size: 16px;"><i class="fa-solid fa-location-dot"></i> ${room.diaChi}</p>
+                    </div>
+                    <div class="price">${room.gia} Triệu/tháng</div>
+                </div>
+
+                <div class="status-badges">
+                    ${room.anhCCCD ? `<div class="badge badge-blue"><i class="fa-solid fa-user-check"></i> Chủ nhà đã xác minh danh tính</div>` : ''}
+                    ${room.anhHopDong ? `<div class="badge badge-green"><i class="fa-solid fa-file-contract"></i> Hợp đồng sẵn sàng</div>` : ''}
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <i class="fa-solid fa-expand"></i>
+                        <p style="margin: 0; color: #718096;">Diện tích</p>
+                        <div>${room.dienTich} m²</div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-bed"></i>
+                        <p style="margin: 0; color: #718096;">Loại phòng</p>
+                        <div>Khép kín</div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-shield-heart"></i>
+                        <p style="margin: 0; color: #718096;">An ninh</p>
+                        <div>Rất tốt</div>
+                    </div>
+                </div>
+
+                <h3>Thông tin mô tả</h3>
+                <p style="line-height: 1.8; color: #4a5568; margin-bottom: 30px;">
+                    ${room.moTa || "Chủ nhà chưa cập nhật mô tả chi tiết cho căn phòng này."}
+                </p>
+
+                <!-- PHẦN XÁC THỰC PHÁP LÝ -->
+                <div class="verification-section">
+                    <h3><i class="fa-solid fa-shield-check" style="color: #38a169;"></i> Hồ sơ pháp lý chủ trọ</h3>
+                    <p style="font-size: 14px; color: #718096;">Người thuê có thể kiểm tra các giấy tờ minh bạch dưới đây để yên tâm đặt cọc.</p>
+                    
+                    <div class="verify-grid">
+                        <div class="verify-card">
+                            <p>Căn cước chủ trọ</p>
+                            ${room.anhCCCD 
+                                ? `<img src="${room.anhCCCD}" class="img-preview" onclick="openLightbox('${room.anhCCCD}')" alt="CCCD">` 
+                                : `<div style="height:120px; display:flex; align-items:center; justify-content:center; background:#edf2f7; color:#a0aec0; border-radius:8px;">Chưa cung cấp</div>`}
+                        </div>
+                        <div class="verify-card">
+                            <p>Hợp đồng mẫu/Sổ đỏ</p>
+                            ${room.anhHopDong 
+                                ? `<img src="${room.anhHopDong}" class="img-preview" onclick="openLightbox('${room.anhHopDong}')" alt="Hợp đồng">` 
+                                : `<div style="height:120px; display:flex; align-items:center; justify-content:center; background:#edf2f7; color:#a0aec0; border-radius:8px;">Chưa cung cấp</div>`}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-section" style="margin-top: 30px;">
+                    <h3><i class="fa-solid fa-map-location-dot"></i> Vị trí trên bản đồ</h3>
+                    <div class="map-container">
+                        <iframe 
+                            src="https://www.google.com/maps?q=${encodeURIComponent(room.diaChi)}&output=embed" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Nút liên hệ -->
+                <div style="margin-top: 40px; background: #3182ce; color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                    <h3 style="margin-top: 0;">Liên hệ xem phòng ngay</h3>
+                    <p style="opacity: 0.9;">Hỗ trợ xem phòng trực tiếp và tư vấn hợp đồng miễn phí.</p>
+                    <a href="tel:0912345678" style="background: white; color: #3182ce; padding: 15px 40px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 15px; font-size: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <i class="fa-solid fa-phone"></i> Gọi: 0912 345 678
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    // Hàm mở ảnh phóng to
+    function openLightbox(src) {
+        document.getElementById('modalImg').src = src;
+        document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    window.onload = loadRoomDetail;
+</script>
+
+</body>
+</html>

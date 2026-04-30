@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản - Trọ Hà Nội</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .reg-container { background: white; padding: 35px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 480px; }
+        h2 { text-align: center; color: #e44d26; margin-bottom: 5px; font-size: 24px; }
+        p.subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
+
+        /* Chọn vai trò */
+        .role-selection { display: flex; gap: 15px; margin-bottom: 25px; }
+        .role-option { flex: 1; position: relative; }
+        .role-option input { position: absolute; opacity: 0; cursor: pointer; }
+        .role-card { 
+            display: flex; flex-direction: column; align-items: center; padding: 15px; 
+            border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+        .role-card i { font-size: 24px; margin-bottom: 8px; color: #7f8c8d; }
+        .role-card span { font-weight: 600; font-size: 14px; color: #7f8c8d; }
+
+        /* Khi được chọn */
+        .role-option input:checked + .role-card { border-color: #e44d26; background: #fff5f2; }
+        .role-option input:checked + .role-card i, 
+        .role-option input:checked + .role-card span { color: #e44d26; }
+
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #444; }
+        .input-row { display: flex; gap: 10px; }
+        
+        input[type="text"], input[type="tel"], input[type="password"] { 
+            width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; 
+            outline: none; transition: 0.3s; font-size: 15px;
+        }
+        input:focus { border-color: #e44d26; box-shadow: 0 0 0 3px rgba(228, 77, 38, 0.1); }
+
+        .btn-send-otp { background: #3498db; color: white; border: none; padding: 0 15px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .btn-send-otp:disabled { background: #bdc3c7; }
+
+        #otp-section { display: none; margin-bottom: 18px; background: #fff9f4; padding: 15px; border: 1px dashed #e44d26; border-radius: 8px; }
+
+        .btn-reg { width: 100%; padding: 15px; border: none; border-radius: 8px; background: #e44d26; color: white; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-reg:hover { background: #c23b1a; transform: translateY(-2px); }
+        
+        .footer { text-align: center; margin-top: 20px; font-size: 14px; color: #666; }
+        .footer a { color: #e44d26; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="reg-container">
+    <h2>Tham gia Trọ Hà Nội</h2>
+    <p class="subtitle">Kết nối người thuê và chủ nhà nhanh chóng</p>
+    
+    <form id="regForm">
+        <!-- LỰA CHỌN VAI TRÒ -->
+        <label style="display: block; margin-bottom: 10px; font-weight: 600; font-size: 14px;">Bạn là ai?</label>
+        <div class="role-selection">
+            <label class="role-option">
+                <input type="radio" name="userRole" value="tenant" checked>
+                <div class="role-card">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>Người thuê trọ</span>
+                </div>
+            </label>
+            <label class="role-option">
+                <input type="radio" name="userRole" value="landlord">
+                <div class="role-card">
+                    <i class="fa-solid fa-house-chimney-user"></i>
+                    <span>Chủ nhà / Môi giới</span>
+                </div>
+            </label>
+        </div>
+
+        <div class="input-group">
+            <label>Họ và tên</label>
+            <input type="text" id="fullname" placeholder="Ví dụ: Nguyễn Văn A" required>
+        </div>
+
+        <div class="input-group">
+            <label>Số điện thoại</label>
+            <div class="input-row">
+                <input type="tel" id="phone" placeholder="09xxxxxxx" required>
+                <button type="button" class="btn-send-otp" onclick="sendOTP()" id="btnOtp">Gửi OTP</button>
+            </div>
+        </div>
+
+        <div id="otp-section">
+            <label>Mã xác thực OTP</label>
+            <input type="text" id="otp-input" placeholder="Nhập 6 số..." maxlength="6">
+            <p style="font-size: 12px; color: #666; margin-top: 5px;">Mã hết hạn sau: <span id="timer">60</span>s</p>
+        </div>
+
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" required>
+        </div>
+
+        <button type="submit" class="btn-reg">ĐĂNG KÝ TÀI KHOẢN</button>
+    </form>
+
+    <div class="footer">
+        Đã có tài khoản? <a href="dang-nhap.html">Đăng nhập ngay</a>
+    </div>
+</div>
+
+<script>
+    function sendOTP() {
+        const phone = document.getElementById('phone').value;
+        if(phone.length < 10) {
+            alert("Vui lòng nhập số điện thoại hợp lệ!");
+            return;
+        }
+
+        document.getElementById('otp-section').style.display = 'block';
+        const btn = document.getElementById('btnOtp');
+        btn.disabled = true;
+
+        let timeLeft = 60;
+        const timerElement = document.getElementById('timer');
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerElement.innerText = timeLeft;
+            if(timeLeft <= 0) {
+                clearInterval(countdown);
+                btn.disabled = false;
+                btn.innerText = "Gửi lại";
+            }
+        }, 1000);
+
+        alert("Hệ thống: Mã OTP là 123456 (giả định)");
+    }
+
+    document.getElementById('regForm').onsubmit = function(e) {
+        e.preventDefault();
+        
+        const fullName = document.getElementById('fullname').value;
+        const phone = document.getElementById('phone').value;
+        const password = document.getElementById('password').value;
+        const otp = document.getElementById('otp-input').value;
+        const role = document.querySelector('input[name="userRole"]:checked').value;
+
+        if(otp === "") {
+            alert("Vui lòng nhập mã OTP!");
+            return;
+        }
+
+        // Tạo đối tượng User để lưu vào localStorage
+        const userData = {
+            fullName: fullName,
+            phone: phone,
+            password: password,
+            role: role // 'tenant' hoặc 'landlord'
+        };
+
+        // Lưu dữ liệu (Giả lập database bằng localStorage)
+        localStorage.setItem('currentUser', JSON.stringify(userData));
+
+        alert("Đăng ký thành công với vai trò: " + (role === 'tenant' ? 'Người thuê' : 'Chủ nhà'));
+        
+        // Điều hướng dựa trên vai trò
+        if(role === 'landlord') {
+            window.location.href = "chu-nha.html"; // Trang quản lý cho chủ nhà
+        } else {
+            window.location.href = "index.html"; // Trang chủ cho người thuê
+        }
+    };
+</script>
+
+</body>
+</html>

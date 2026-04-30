@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trọ Hà Nội - Kết Nối Cộng Đồng Thuê Trọ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* 1. Thiết lập chung */
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        :root {
+            --primary: #e44d26;
+            --dark: #2c3e50;
+            --light-bg: #f8f9fa;
+        }
+        body { background-color: #fff; color: #333; line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; transition: 0.3s; }
+        ul { list-style: none; }
+
+        /* 2. Navbar */
+        .navbar {
+            position: fixed;
+            top: 0; width: 100%; height: 80px;
+            display: flex; align-items: center;
+            background: transparent; 
+            transition: all 0.4s ease; z-index: 1000;
+        }
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.98); 
+            height: 70px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            display: flex; justify-content: space-between; 
+            align-items: center; width: 100%; max-width: 1200px; margin: auto; padding: 0 20px;
+        }
+        .nav-logo { font-size: 24px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
+        .navbar.scrolled .nav-logo { color: var(--primary); }
+        .nav-menu { display: flex; gap: 25px; align-items: center; }
+        .nav-link { color: #fff; font-weight: 600; font-size: 15px; }
+        .navbar.scrolled .nav-link { color: #444; }
+
+        /* 3. Hero Section */
+        .hero { 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1513584684374-8bdb74838a0f?auto=format&fit=crop&w=1920&q=80');
+            height: 60vh; 
+            background-size: cover; background-position: center; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            color: white; text-align: center;
+        }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 10px; font-weight: 800; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; }
+
+        /* 4. Section: Sứ mệnh cộng đồng (3 Ảnh yêu cầu) */
+        .mission-section { padding: 80px 0; background: #fff; }
+        .container { max-width: 1200px; margin: auto; padding: 0 20px; }
+        
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .mission-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: 0.4s;
+            text-align: center;
+            border: 1px solid #f1f1f1;
+        }
+
+        .mission-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+
+        .mission-img { width: 100%; height: 240px; overflow: hidden; }
+        .mission-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .mission-card:hover .mission-img img { transform: scale(1.1); }
+
+        .mission-content { padding: 25px; }
+        .mission-content h3 { font-size: 1.25rem; color: var(--dark); margin-bottom: 15px; line-height: 1.4; }
+        .mission-content p { color: #666; font-size: 0.95rem; line-height: 1.6; }
+
+        /* 5. Footer */
+        .main-footer { background: var(--dark); color: white; padding: 60px 0 20px; margin-top: 50px; }
+        .footer-container { max-width: 1200px; margin: auto; display: flex; justify-content: space-between; padding: 0 20px; flex-wrap: wrap; gap: 30px; }
+        .footer-col { flex: 1; min-width: 250px; }
+        .logo-footer { font-size: 24px; font-weight: bold; color: var(--primary); margin-bottom: 15px; }
+        .footer-bottom { text-align: center; border-top: 1px solid #3e4f5f; margin-top: 40px; padding-top: 20px; font-size: 14px; color: #bdc3c7; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .nav-menu { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar" id="myNavbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">
+            <i class="fa-solid fa-house-user"></i> TRỌ HÀ NỘI
+        </a>
+
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-link">Trang chủ</a></li>
+            <li><a href="nhu-cau.html" class="nav-link">Đăng tin tìm phòng</a></li>
+             <li><a href="danh-sach-phong.html" class="nav-link">Phòng cho thuê</a></li>
+            <li><a href="dang-ky.html" class="nav-link">Đăng ký</a></li>
+            <li><a href="dang-nhap.html" class="nav-link">Đăng nhập</a></li>
+            <li><a href="chu-nha.html" class="nav-link" style="color: var(--primary) !important; font-weight: 800;">
+                <i class="fa-solid fa-screwdriver-wrench"></i> KÊNH CHỦ TRỌ
+            </a></li>
+        </ul>
+    </div>
+</header>
+
+<main>
+    <!-- Banner chính -->
+    <section class="hero">
+        <h1>An Tâm Cư Trú Tại Thủ Đô</h1>
+        <p>Hệ thống phòng trọ xác thực, an ninh và thân thiện nhất </p>
+    </section>
+
+    <!-- Section: 3 Ảnh Sứ Mệnh & Cộng Đồng -->
+    <section class="mission-section">
+        <div class="container">
+            <div class="mission-grid">
+                
+                <!-- Thẻ 1: Sứ mệnh -->
+                <div class="mission-card">
+                    <div class="mission-img">
+                        <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80" alt="Hỗ trợ cuộc sống">
+                    </div>
+                    <div class="mission-content">
+                        <h3>Chúng tôi ở đây để giúp cuộc sống ở Hà Nội của bạn dễ dàng hơn</h3>
+                        <p>Từ việc tìm kiếm căn phòng ưng ý đến việc ổn định cuộc sống, chúng tôi luôn đồng hành cùng bạn trên mọi bước đường.</p>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2: Sinh viên -->
+                <div class="mission-card">
+                    <div class="mission-img">
+                        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80" alt="Cộng đồng sinh viên">
+                    </div>
+                    <div class="mission-content">
+                        <h3>Cộng đồng người sinh viên cùng tìm nhà trọ</h3>
+                        <p>Nơi các bạn trẻ cùng chung mục tiêu kết nối, chia sẻ kinh nghiệm thuê phòng và tìm những người bạn cùng phòng lý tưởng.</p>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Gặp gỡ -->
+                <div class="mission-card">
+                    <div class="mission-img">
+                        <img src="data:image/jpeg;base64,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" alt="Kết nối chủ trọ">
+                    </div>
+                    <div class="mission-content">
+                        <h3>Nơi gặp gỡ giữa chủ trọ và người muốn thuê</h3>
+                        <p>Chúng tôi tạo ra một môi trường minh bạch, giúp chủ nhà tìm được người thuê tin cậy và người thuê tìm được căn nhà an tâm.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <div class="footer-col">
+            <div class="logo-footer">TRỌ HÀ NỘI</div>
+            <p>Nền tảng kết nối lưu trú uy tín, giúp mọi người tìm thấy ngôi nhà thứ hai tại Hà Nội một cách nhanh chóng và an toàn.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Liên kết nhanh</h4>
+            <ul>
+                <li><a href="danh-sach-phong.html" style="color:#bdc3c7">Tìm phòng trọ</a></li>
+                <li><a href="nhu-cau.html" style="color:#bdc3c7">Đăng tin tìm trọ</a></li>
+                <li><a href="chu-nha.html" style="color:#bdc3c7">Dành cho chủ nhà</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <p><i class="fa-solid fa-location-dot" style="margin-right: 8px;"></i> Cầu Giấy, Hà Nội</p>
+            <p style="margin: 10px 0;"><i class="fa-solid fa-phone" style="margin-right: 8px;"></i> 0894 497 563</p>
+            <div class="social-icons">
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 TroHanoi.web - Đồng hành cùng cộng đồng thuê trọ
+    </div>
+</footer>
+
+<script>
+    /* HIỆU ỨNG NAVBAR KHI CUỘN */
+    window.onscroll = function() {
+        var nav = document.getElementById('myNavbar');
+        if (window.pageYOffset > 50) {
+            nav.classList.add("scrolled");
+        } else {
+            nav.classList.remove("scrolled");
+        }
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Tin Chuyên Nghiệp - Trọ Hà Nội</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #3182ce;
+            --secondary: #2c5282;
+            --success: #38a169;
+            --bg: #f7fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 700px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h2 { text-align: center; color: #2d3748; margin-bottom: 30px; font-size: 26px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #4a5568; font-size: 14px; }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.3s;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1); }
+
+        .flex-row { display: flex; gap: 20px; }
+        .flex-row .form-group { flex: 1; }
+
+        .map-wrapper {
+            margin-top: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            height: 250px;
+            display: none;
+        }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Upload Section */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .upload-card {
+            background: #f8fafc;
+            border: 2px dashed var(--border);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .upload-card:hover { border-color: var(--primary); background: #ebf8ff; }
+        .upload-card i { font-size: 24px; color: var(--primary); margin-bottom: 8px; }
+        .upload-card p { margin: 0; font-size: 13px; color: #718096; }
+        
+        /* Preview nhỏ cho ảnh đã chọn */
+        .img-preview-mini {
+            width: 100%;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .status-ok { color: var(--success); font-weight: bold; font-size: 12px; margin-top: 5px; display: none; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(49, 130, 206, 0.3); }
+        
+        /* Hiệu ứng đang xử lý */
+        .loading { opacity: 0.5; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2><i class="fa-solid fa-house-chimney-medical"></i> ĐĂNG TIN CHO THUÊ</h2>
+
+    <form id="postForm">
+        <div class="form-group">
+            <label>Tiêu đề bài đăng</label>
+            <input type="text" id="tieuDe" placeholder="Ví dụ: Phòng trọ khép kín gần ĐH Bách Khoa" required>
+        </div>
+
+        <div class="flex-row">
+            <div class="form-group">
+                <label>Giá thuê (Triệu/tháng)</label>
+                <input type="number" id="gia" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label>Diện tích (m²)</label>
+                <input type="number" id="dienTich" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Địa chỉ chính xác (Nhập để hiện bản đồ)</label>
+            <input type="text" id="diaChi" placeholder="Số nhà, tên đường, quận, thành phố..." required onchange="updateMap()">
+            
+            <div id="mapWrapper" class="map-wrapper">
+                <iframe id="mapFrame" src=""></iframe>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Mô tả chi tiết</label>
+            <textarea id="moTa" rows="4" placeholder="Mô tả tiện nghi, điện nước, an ninh..."></textarea>
+        </div>
+
+        <div class="upload-grid">
+            <!-- Căn cước công dân -->
+            <div class="upload-card" onclick="document.getElementById('cccdInp').click()">
+                <i class="fa-solid fa-address-card"></i>
+                <p>Xác minh CCCD<br><small>(Để nhận Tích Xanh)</small></p>
+                <input type="file" id="cccdInp" hidden accept="image/*" onchange="previewFile(this, 'status-cccd', 'preview-cccd')">
+                <img id="preview-cccd" class="img-preview-mini">
+                <div id="status-cccd" class="status-ok"><i class="fa-solid fa-circle-check"></i> Đã tải ảnh</div>
+            </div>
+
+            <!-- Hợp đồng mẫu -->
+            <div class="upload-card" onclick="document.getElementById('contractInp').click()">
+                <i class="fa-solid fa-file-signature"></i>
+                <p>Ảnh Hợp đồng/Sổ đỏ<br><small>(Tăng độ tin cậy)</small></p>
+                <input type="file" id="contractInp" hidden accept="image/*" onchange="previewFile(this, 'status-hd', 'preview-hd')">
+                <img id="preview-hd" class="img-preview-mini">
+                <div id="status-hd" class="status-ok"><i class="fa-solid fa-circle-check"></i> Đã tải ảnh</div>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">XÁC NHẬN ĐĂNG TIN</button>
+    </form>
+</div>
+
+<script>
+    // Hàm hiển thị bản đồ
+    function updateMap() {
+        const address = document.getElementById('diaChi').value;
+        const wrapper = document.getElementById('mapWrapper');
+        const frame = document.getElementById('mapFrame');
+
+        if (address.trim().length > 5) {
+            wrapper.style.display = 'block';
+            const cleanAddress = encodeURIComponent(address);
+            frame.src = `https://maps.google.com/maps?q=${cleanAddress}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+        }
+    }
+
+    // Hàm đọc file ảnh và hiển thị preview
+    function previewFile(input, statusId, imgId) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(imgId).src = e.target.result;
+                document.getElementById(imgId).style.display = 'block';
+                document.getElementById(statusId).style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Xử lý gửi Form
+    document.getElementById('postForm').onsubmit = async function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "ĐANG XỬ LÝ...";
+        btn.classList.add('loading');
+
+        // Hàm chuyển đổi File sang Base64 để lưu vào LocalStorage
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+
+        const cccdFile = document.getElementById('cccdInp').files[0];
+        const contractFile = document.getElementById('contractInp').files[0];
+
+        // Đợi chuyển đổi ảnh
+        let anhCCCD = cccdFile ? await toBase64(cccdFile) : null;
+        let anhHopDong = contractFile ? await toBase64(contractFile) : null;
+
+        const newRoom = {
+            id: Date.now(),
+            tieuDe: document.getElementById('tieuDe').value,
+            gia: document.getElementById('gia').value,
+            dienTich: document.getElementById('dienTich').value,
+            diaChi: document.getElementById('diaChi').value,
+            moTa: document.getElementById('moTa').value,
+            anh: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800",
+            
+            // LƯU CHUỖI ẢNH THỰC TẾ VÀO ĐÂY
+            anhCCCD: anhCCCD, 
+            anhHopDong: anhHopDong,
+            
+            isIdentityVerified: !!anhCCCD,
+            hasContract: !!anhHopDong
+        };
+
+        // Lưu vào LocalStorage
+        let rooms = JSON.parse(localStorage.getItem('danhSachPhong')) || [];
+        rooms.unshift(newRoom);
+        localStorage.setItem('danhSachPhong', JSON.stringify(rooms));
+
+        alert("Đăng tin thành công! Ảnh pháp lý đã được lưu.");
+        window.location.href = "danh-sach-phong.html";
+    };
+</script>
+
+</body>
+</html>

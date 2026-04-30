@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Trọ Hà Nội</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        .login-card h2 { text-align: center; color: #2d3748; margin-bottom: 30px; }
+        .role-selector { display: flex; background: #edf2f7; padding: 5px; border-radius: 12px; margin-bottom: 25px; }
+        .role-selector label { flex: 1; text-align: center; padding: 12px; cursor: pointer; border-radius: 10px; font-weight: bold; color: #718096; transition: 0.3s; }
+        .role-selector input { display: none; }
+        .role-selector input:checked + span { background: #e44d26; color: white; display: block; border-radius: 10px; padding: 12px; margin: -12px; }
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+        .input-group i { position: absolute; left: 15px; bottom: 13px; color: #a0aec0; }
+        .input-group input { width: 100%; padding: 12px 12px 12px 42px; border: 2px solid #e2e8f0; border-radius: 10px; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: #e44d26; }
+        .btn-login { width: 100%; padding: 15px; background: #e44d26; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-login:hover { background: #c23b1a; transform: translateY(-2px); }
+        .footer { text-align: center; margin-top: 25px; font-size: 14px; }
+        .footer a { color: #e44d26; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <h2>Chào Mừng Trở Lại</h2>
+    <form id="loginForm">
+        <div class="role-selector">
+            <label><input type="radio" name="userRole" value="tenant" checked><span>Người thuê</span></label>
+            <label><input type="radio" name="userRole" value="landlord"><span>Chủ trọ</span></label>
+        </div>
+        <div class="input-group">
+            <label>Số điện thoại</label>
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="phone" placeholder="Nhập SĐT đã đăng ký" required>
+        </div>
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-login">Đăng nhập ngay</button>
+    </form>
+    <div class="footer">Bạn chưa có tài khoản? <a href="dang-ky.html">Đăng ký ngay</a></div>
+</div>
+
+<script>
+    document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        const phoneInput = document.getElementById('phone').value;
+        const passwordInput = document.getElementById('password').value;
+        const roleSelected = document.querySelector('input[name="userRole"]:checked').value;
+
+        const storedUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        if (storedUser && phoneInput === storedUser.phone && passwordInput === storedUser.password) {
+            if (roleSelected === storedUser.role) {
+                // ĐỒNG BỘ: Lưu cả trạng thái đăng nhập và vai trò
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userRole', roleSelected); 
+                
+                alert("Đăng nhập thành công!");
+                window.location.href = (roleSelected === 'landlord') ? "chu-nha.html" : "index.html";
+            } else {
+                alert("Vai trò không khớp với tài khoản đã đăng ký!");
+            }
+        } else {
+            alert("Sai số điện thoại hoặc mật khẩu!");
+        }
+    };
+</script>
+</body>
+</html>
